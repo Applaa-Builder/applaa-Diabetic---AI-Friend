@@ -3,7 +3,7 @@ import { StyleSheet, Text, View, TextInput, TouchableOpacity, KeyboardAvoidingVi
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft } from 'lucide-react-native';
-import { supabase } from '@/lib/supabase';
+// Mock supabase import removed - using local auth instead
 
 export default function ForgotPasswordScreen() {
   const [email, setEmail] = useState('');
@@ -21,11 +21,11 @@ export default function ForgotPasswordScreen() {
     setError('');
 
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: 'diabeteswell://reset-password',
-      });
-
-      if (error) throw error;
+      // Mock password reset - in a real app, this would send a reset email
+      console.log('Password reset requested for:', email);
+      
+      // Simulate API call delay
+      await new Promise(resolve => setTimeout(resolve, 1000));
 
       setSuccess(true);
       Alert.alert(

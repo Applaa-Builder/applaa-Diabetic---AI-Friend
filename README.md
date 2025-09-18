@@ -1,273 +1,206 @@
-# DiabetesWell
+# DiabetesWell AI Companion
 
-A comprehensive diabetes management app built with React Native, Expo, and Supabase.
+A comprehensive diabetes management app built with Expo and React Native, featuring AI-powered assistance, health tracking, and personalized insights.
 
 ## Features
 
-- Blood glucose tracking
-- Blood pressure monitoring
-- Weight tracking
-- Activity logging
-- Medication reminders
-- Food analysis with AI
-- Educational content
-- User authentication
-- Data synchronization
+### 🤖 AI Assistant
+- Intelligent diabetes management guidance
+- Medication information and recommendations
+- Diet and nutrition advice
+- Exercise and lifestyle tips
+- 30 messages per month (with request option for more)
+
+### 📊 Health Tracking
+- **Glucose Monitoring**: Track blood sugar levels with notes
+- **Blood Pressure**: Monitor systolic and diastolic readings
+- **Weight Tracking**: Log weight changes over time
+- **Activity Logging**: Record exercise and physical activities
+- **Data Visualization**: Charts and trends for all metrics
+
+### 💊 Medication Management
+- Detailed medication information
+- Reminder system for medications
+- Drug interaction warnings
+- Dosage tracking
+
+### 🔔 Smart Reminders
+- Apple Cider Vinegar reminders
+- HIIT exercise prompts
+- Hydration reminders
+- Movement break alerts
+- Customizable timing and frequency
+
+### 📱 User Profile
+- Personal information management
+- Diabetes type tracking
+- Contact information
+- Profile customization
+
+## Technology Stack
+
+- **Framework**: Expo SDK 54
+- **Language**: TypeScript
+- **UI Library**: React Native Elements
+- **State Management**: Zustand
+- **Database**: SQLite (local storage)
+- **Icons**: Lucide React Native
+- **Styling**: NativeWind (Tailwind CSS for React Native)
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js (v14 or newer)
+- Node.js (v18 or higher)
 - npm or yarn
 - Expo CLI
-- Supabase account
-
-### Setting Up Supabase
-
-1. Create a Supabase account at [https://supabase.com](https://supabase.com)
-2. Create a new project
-3. Go to Project Settings > API to get your project URL and anon key
-4. Create the required database tables using the SQL commands below
-5. Set up Row Level Security (RLS) policies for each table
-
-### Database Schema
-
-Run the following SQL commands in the Supabase SQL Editor:
-
-```sql
--- Profiles table
-CREATE TABLE profiles (
-  id UUID PRIMARY KEY REFERENCES auth.users(id),
-  name TEXT,
-  email TEXT,
-  avatar_url TEXT,
-  diabetes_type TEXT,
-  is_premium BOOLEAN DEFAULT false,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  updated_at TIMESTAMP WITH TIME ZONE
-);
-
--- Glucose readings table
-CREATE TABLE glucose_readings (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  user_id UUID REFERENCES auth.users(id),
-  value NUMERIC NOT NULL,
-  timestamp TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  note TEXT,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
-
--- Blood pressure readings table
-CREATE TABLE blood_pressure_readings (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  user_id UUID REFERENCES auth.users(id),
-  systolic NUMERIC NOT NULL,
-  diastolic NUMERIC NOT NULL,
-  timestamp TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  note TEXT,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
-
--- Weight readings table
-CREATE TABLE weight_readings (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  user_id UUID REFERENCES auth.users(id),
-  value NUMERIC NOT NULL,
-  timestamp TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  note TEXT,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
-
--- Activity readings table
-CREATE TABLE activity_readings (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  user_id UUID REFERENCES auth.users(id),
-  minutes INTEGER NOT NULL,
-  type TEXT NOT NULL,
-  timestamp TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  note TEXT,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
-
--- Reminders table
-CREATE TABLE reminders (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  user_id UUID REFERENCES auth.users(id),
-  title TEXT NOT NULL,
-  description TEXT,
-  time TEXT NOT NULL,
-  days TEXT[] DEFAULT ARRAY['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-  is_enabled BOOLEAN DEFAULT true,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  updated_at TIMESTAMP WITH TIME ZONE
-);
-```
-
-### Row Level Security (RLS) Policies
-
-Set up the following RLS policies for each table:
-
-```sql
--- Enable RLS on all tables
-ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
-ALTER TABLE glucose_readings ENABLE ROW LEVEL SECURITY;
-ALTER TABLE blood_pressure_readings ENABLE ROW LEVEL SECURITY;
-ALTER TABLE weight_readings ENABLE ROW LEVEL SECURITY;
-ALTER TABLE activity_readings ENABLE ROW LEVEL SECURITY;
-ALTER TABLE reminders ENABLE ROW LEVEL SECURITY;
-
--- Profiles policies
-CREATE POLICY "Users can view their own profile" 
-ON profiles FOR SELECT 
-USING (auth.uid() = id);
-
-CREATE POLICY "Users can update their own profile" 
-ON profiles FOR UPDATE 
-USING (auth.uid() = id);
-
--- Glucose readings policies
-CREATE POLICY "Users can view their own glucose readings" 
-ON glucose_readings FOR SELECT 
-USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can insert their own glucose readings" 
-ON glucose_readings FOR INSERT 
-WITH CHECK (auth.uid() = user_id);
-
-CREATE POLICY "Users can update their own glucose readings" 
-ON glucose_readings FOR UPDATE 
-USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can delete their own glucose readings" 
-ON glucose_readings FOR DELETE 
-USING (auth.uid() = user_id);
-
--- Blood pressure readings policies
-CREATE POLICY "Users can view their own blood pressure readings" 
-ON blood_pressure_readings FOR SELECT 
-USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can insert their own blood pressure readings" 
-ON blood_pressure_readings FOR INSERT 
-WITH CHECK (auth.uid() = user_id);
-
-CREATE POLICY "Users can update their own blood pressure readings" 
-ON blood_pressure_readings FOR UPDATE 
-USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can delete their own blood pressure readings" 
-ON blood_pressure_readings FOR DELETE 
-USING (auth.uid() = user_id);
-
--- Weight readings policies
-CREATE POLICY "Users can view their own weight readings" 
-ON weight_readings FOR SELECT 
-USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can insert their own weight readings" 
-ON weight_readings FOR INSERT 
-WITH CHECK (auth.uid() = user_id);
-
-CREATE POLICY "Users can update their own weight readings" 
-ON weight_readings FOR UPDATE 
-USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can delete their own weight readings" 
-ON weight_readings FOR DELETE 
-USING (auth.uid() = user_id);
-
--- Activity readings policies
-CREATE POLICY "Users can view their own activity readings" 
-ON activity_readings FOR SELECT 
-USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can insert their own activity readings" 
-ON activity_readings FOR INSERT 
-WITH CHECK (auth.uid() = user_id);
-
-CREATE POLICY "Users can update their own activity readings" 
-ON activity_readings FOR UPDATE 
-USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can delete their own activity readings" 
-ON activity_readings FOR DELETE 
-USING (auth.uid() = user_id);
-
--- Reminders policies
-CREATE POLICY "Users can view their own reminders" 
-ON reminders FOR SELECT 
-USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can insert their own reminders" 
-ON reminders FOR INSERT 
-WITH CHECK (auth.uid() = user_id);
-
-CREATE POLICY "Users can update their own reminders" 
-ON reminders FOR UPDATE 
-USING (auth.uid() = user_id);
-
-CREATE POLICY "Users can delete their own reminders" 
-ON reminders FOR DELETE 
-USING (auth.uid() = user_id);
-```
-
-### Setting Up Environment Variables
-
-1. Copy `.env.example` to `.env`:
-   ```
-   cp .env.example .env
-   ```
-
-2. Update `.env` with your Supabase credentials:
-   ```
-   EXPO_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
-   EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-   ```
+- iOS Simulator (for iOS development)
+- Android Studio (for Android development)
 
 ### Installation
 
-1. Clone the repository
-2. Install dependencies:
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd diabetes-well-ai-companion
    ```
+
+2. **Install dependencies**
+   ```bash
    npm install
-   ```
-   or
-   ```
+   # or
    yarn install
    ```
 
-3. Start the development server:
+3. **Start the development server**
+   ```bash
+   npm start
+   # or
+   yarn start
    ```
-   npx expo start
+
+4. **Run on specific platforms**
+   ```bash
+   # iOS
+   npm run ios
+   
+   # Android
+   npm run android
+   
+   # Web
+   npm run web
    ```
 
-## Authentication Setup
+## Project Structure
 
-1. In your Supabase project, go to Authentication > Settings
-2. Enable Email/Password sign-in method
-3. If you want to use social logins (Google, Apple):
-   - Go to Authentication > Providers
-   - Configure each provider with the appropriate credentials
-   - For Google, you'll need to set up a Google Cloud project and OAuth credentials
-   - For Apple, you'll need an Apple Developer account and configure Sign in with Apple
+```
+├── app/                    # App screens and navigation
+│   ├── (tabs)/            # Tab navigation screens
+│   │   ├── ai-assistant.tsx
+│   │   ├── index.tsx      # Dashboard
+│   │   ├── learn.tsx      # Learning resources
+│   │   ├── profile.tsx    # User profile
+│   │   └── track.tsx      # Health tracking
+│   ├── auth/              # Authentication screens
+│   ├── help/              # Help and support
+│   └── _layout.tsx        # Root layout
+├── components/            # Reusable UI components
+├── constants/             # App constants and colors
+├── context/               # React context providers
+├── lib/                   # Utility libraries
+│   ├── database.ts        # SQLite database setup
+│   └── mock-ai-service.ts # AI service (mock data)
+├── store/                 # Zustand state stores
+└── assets/                # Images and static assets
+```
 
-4. For OAuth redirects, add your app's URL scheme:
-   - For development: `exp://localhost:19000/auth/callback`
-   - For production: `diabeteswell://auth/callback`
+## Key Features Implementation
 
-## Transitioning from Dummy Data to Real Data
+### AI Assistant
+The AI assistant uses a mock service that provides intelligent responses based on diabetes management topics. It includes:
+- Keyword-based response matching
+- Contextual suggestions
+- Safety warnings
+- Educational content
 
-The app is currently set up to use dummy data when Supabase is not configured. Once you've set up your Supabase project and added your credentials to the `.env` file, the app will automatically start using real data from the database.
+### Health Tracking
+All health data is stored locally using SQLite:
+- Glucose readings with timestamps
+- Blood pressure measurements
+- Weight tracking
+- Activity logging
+- Data persistence across app sessions
 
-For users who are already using the app with dummy data, their data will be migrated to the database when they create an account and sign in.
+### Offline-First Design
+The app is designed to work completely offline:
+- Local SQLite database
+- Mock AI responses
+- No external API dependencies
+- Data synchronization ready for future implementation
 
-## Troubleshooting
+## Development
 
-- If you encounter issues with Supabase authentication, check that your redirect URLs are correctly configured in the Supabase dashboard.
-- If data isn't being saved to the database, verify that your RLS policies are correctly set up.
-- For any other issues, check the console logs for error messages.
+### Available Scripts
+
+- `npm start` - Start the Expo development server
+- `npm run android` - Run on Android device/emulator
+- `npm run ios` - Run on iOS device/simulator
+- `npm run web` - Run in web browser
+- `npm run build` - Build for production
+- `npm run build:web` - Build web version
+
+### Code Style
+
+The project uses:
+- TypeScript for type safety
+- ESLint for code linting
+- Prettier for code formatting
+- Consistent naming conventions
+
+## Database Schema
+
+The app uses SQLite with the following tables:
+- `users` - User profiles and settings
+- `glucose_readings` - Blood sugar measurements
+- `blood_pressure_readings` - Blood pressure data
+- `weight_readings` - Weight tracking
+- `activity_readings` - Exercise and activity logs
+- `reminders` - Medication and health reminders
+- `ai_usage` - AI message usage tracking
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add some amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
 
 ## License
 
-This project is licensed under the MIT License.
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+## Support
+
+For support and questions:
+- Create an issue in the GitHub repository
+- Check the help section in the app
+- Contact support through the app's contact form
+
+## Roadmap
+
+- [ ] Real AI integration (OpenAI/Claude)
+- [ ] Cloud data synchronization
+- [ ] Advanced analytics and insights
+- [ ] Integration with health devices
+- [ ] Social features and community
+- [ ] Healthcare provider integration
+- [ ] Medication reminder notifications
+- [ ] Advanced charting and reporting
+
+## Acknowledgments
+
+- Built with Expo and React Native
+- Icons by Lucide
+- UI components by React Native Elements
+- Database powered by SQLite

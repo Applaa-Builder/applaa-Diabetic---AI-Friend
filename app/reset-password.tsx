@@ -3,7 +3,7 @@ import { StyleSheet, Text, View, TextInput, TouchableOpacity, KeyboardAvoidingVi
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft } from 'lucide-react-native';
-import { supabase } from '@/lib/supabase';
+// Mock supabase import removed - using local auth instead
 
 export default function ResetPasswordScreen() {
   const [password, setPassword] = useState('');
@@ -31,11 +31,11 @@ export default function ResetPasswordScreen() {
     setError('');
 
     try {
-      const { error } = await supabase.auth.updateUser({
-        password: password,
-      });
-
-      if (error) throw error;
+      // Mock password update - in a real app, this would update the password
+      console.log('Password reset for user');
+      
+      // Simulate API call delay
+      await new Promise(resolve => setTimeout(resolve, 1000));
 
       Alert.alert(
         "Password Updated",

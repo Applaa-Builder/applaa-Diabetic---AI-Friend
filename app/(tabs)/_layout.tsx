@@ -1,7 +1,8 @@
 import React from "react";
 import { Tabs } from "expo-router";
-import { Home, MessageCircle, PieChart, User, BookOpen } from "lucide-react-native";
+import { FontAwesome5 } from '@expo/vector-icons';
 import { useAuth } from "@/context/auth-context";
+import { Platform } from 'react-native';
 import Colors from "@/constants/colors";
 
 export default function TabLayout() {
@@ -20,31 +21,52 @@ export default function TabLayout() {
         tabBarStyle: {
           borderTopWidth: 1,
           borderTopColor: Colors.gray[200],
-          height: 70, // Taller tab bar for easier tapping for seniors
-          paddingBottom: 10, // More padding at the bottom
-          paddingTop: 6, // More padding at the top
+          height: 80,
+          paddingBottom: Platform.OS === 'ios' ? 28 : 12,
+          paddingTop: 8,
+          backgroundColor: '#FFFFFF',
+          elevation: 8,
+          shadowColor: '#000',
+          shadowOffset: {
+            width: 0,
+            height: -2,
+          },
+          shadowOpacity: 0.1,
+          shadowRadius: 4,
         },
         tabBarLabelStyle: {
-          fontSize: 14, // Larger font for better readability for seniors
-          fontWeight: '500', // Slightly bolder for better visibility
-          marginTop: 4, // More space between icon and label
+          fontSize: 13,
+          fontWeight: '600',
+          marginTop: 4,
+          fontFamily: Platform.OS === 'ios' ? 'System' : 'sans-serif-medium',
         },
         tabBarIconStyle: {
-          marginTop: 4, // Move icons up slightly
+          marginTop: 6,
+        },
+        headerStyle: {
+          elevation: 0,
+          shadowOpacity: 0,
+          borderBottomWidth: 1,
+          borderBottomColor: Colors.gray[200],
+          backgroundColor: '#FFFFFF',
         },
         headerShown: true,
         headerTitleStyle: {
-          fontSize: 22, // Larger header title for seniors
-          fontWeight: '600',
+          fontSize: 20,
+          fontWeight: '700',
+          fontFamily: Platform.OS === 'ios' ? 'System' : 'sans-serif-medium',
+          color: Colors.gray[800],
         },
-        headerTitleAlign: 'center', // Center align the header title
+        headerTitleAlign: 'center',
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
           title: "Home",
-          tabBarIcon: ({ color, size }) => <Home size={28} color={color} />, // Larger icons for seniors
+          tabBarIcon: ({ color, size }) => (
+            <FontAwesome5 name="home" size={24} color={color} solid />
+          ),
         }}
       />
       <Tabs.Screen
@@ -52,7 +74,9 @@ export default function TabLayout() {
         options={{
           title: "AI Assistant",
           tabBarLabel: "Assistant",
-          tabBarIcon: ({ color, size }) => <MessageCircle size={28} color={color} />, // Larger icons for seniors
+          tabBarIcon: ({ color, size }) => (
+            <FontAwesome5 name="robot" size={24} color={color} solid />
+          ),
         }}
       />
       <Tabs.Screen
@@ -60,21 +84,27 @@ export default function TabLayout() {
         options={{
           title: "Track Progress",
           tabBarLabel: "Track",
-          tabBarIcon: ({ color, size }) => <PieChart size={28} color={color} />, // Larger icons for seniors
+          tabBarIcon: ({ color, size }) => (
+            <FontAwesome5 name="chart-line" size={24} color={color} solid />
+          ),
         }}
       />
       <Tabs.Screen
         name="learn"
         options={{
           title: "Learn",
-          tabBarIcon: ({ color, size }) => <BookOpen size={28} color={color} />, // Larger icons for seniors
+          tabBarIcon: ({ color, size }) => (
+            <FontAwesome5 name="book-reader" size={24} color={color} solid />
+          ),
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
           title: "Profile",
-          tabBarIcon: ({ color, size }) => <User size={28} color={color} />, // Larger icons for seniors
+          tabBarIcon: ({ color, size }) => (
+            <FontAwesome5 name="user-circle" size={24} color={color} solid />
+          ),
         }}
       />
     </Tabs>

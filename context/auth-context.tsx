@@ -13,13 +13,20 @@ type UserProfile = {
   name: string;
   email?: string;
   diabetes_type?: string;
+  isPremium?: boolean;
 };
 
 type AuthContextType = {
   user: UserProfile | null;
   isLoading: boolean;
+  isAnonymous: boolean;
   updateProfile: (updates: Partial<UserProfile>) => Promise<void>;
   requestMoreAIMessages: (email: string, requestedCount: number, budget: string) => Promise<void>;
+  signIn: (email: string, password: string) => Promise<void>;
+  signUp: (email: string, password: string, name: string) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
+  signInWithApple: () => Promise<void>;
+  promptSignUp: (feature?: string) => void;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -27,6 +34,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isAnonymous, setIsAnonymous] = useState(false);
 
   useEffect(() => {
     // Check if user profile exists
@@ -135,12 +143,46 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     console.log(`Request for more AI messages: Email: ${email}, Count: ${requestedCount}, Budget: ${budget}`);
   };
 
+  const signIn = async (email: string, password: string) => {
+    // Mock sign in - in a real app, this would authenticate with a server
+    Alert.alert("Sign In", "Mock sign in functionality - would authenticate with server");
+  };
+
+  const signUp = async (email: string, password: string, name: string) => {
+    // Mock sign up - in a real app, this would create a new account
+    Alert.alert("Sign Up", "Mock sign up functionality - would create new account");
+  };
+
+  const signInWithGoogle = async () => {
+    // Mock Google sign in
+    Alert.alert("Google Sign In", "Mock Google sign in functionality");
+  };
+
+  const signInWithApple = async () => {
+    // Mock Apple sign in
+    Alert.alert("Apple Sign In", "Mock Apple sign in functionality");
+  };
+
+  const promptSignUp = (feature?: string) => {
+    // Mock prompt sign up
+    const message = feature 
+      ? `Sign up to access ${feature} features!`
+      : "Sign up to access all features!";
+    Alert.alert("Sign Up Required", message);
+  };
+
   return (
     <AuthContext.Provider value={{ 
       user, 
-      isLoading, 
+      isLoading,
+      isAnonymous,
       updateProfile,
-      requestMoreAIMessages
+      requestMoreAIMessages,
+      signIn,
+      signUp,
+      signInWithGoogle,
+      signInWithApple,
+      promptSignUp
     }}>
       {children}
     </AuthContext.Provider>

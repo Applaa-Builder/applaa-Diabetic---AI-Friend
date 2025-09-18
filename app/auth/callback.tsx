@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { Text, View, StyleSheet, ActivityIndicator } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { supabase } from '@/lib/supabase';
 
 export default function AuthCallbackScreen() {
   const router = useRouter();
@@ -9,27 +8,13 @@ export default function AuthCallbackScreen() {
 
   useEffect(() => {
     const handleAuthCallback = async () => {
-      // Get access_token and refresh_token from URL
-      const accessToken = params.access_token as string;
-      const refreshToken = params.refresh_token as string;
+      // Mock auth callback - in a real app, this would handle OAuth callbacks
+      console.log('Auth callback received with params:', params);
       
-      if (accessToken && refreshToken) {
-        // Set the session in Supabase
-        const { error } = await supabase.auth.setSession({
-          access_token: accessToken,
-          refresh_token: refreshToken,
-        });
-        
-        if (error) {
-          console.error('Error setting session:', error);
-          router.replace('/login');
-        } else {
-          router.replace('/(tabs)');
-        }
-      } else {
-        // Handle the case where tokens are not available
-        router.replace('/login');
-      }
+      // Simulate processing time
+      setTimeout(() => {
+        router.replace('/(tabs)');
+      }, 1000);
     };
 
     handleAuthCallback();

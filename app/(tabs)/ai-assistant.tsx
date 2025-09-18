@@ -5,8 +5,8 @@ import * as ImagePicker from 'expo-image-picker';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { useAuth } from '@/context/auth-context';
-import Constants from 'expo-constants';
 import { useAIMessageStore } from '@/store/ai-message-store';
+import { mockAIService } from '@/lib/mock-ai-service';
 import Colors from '@/constants/colors';
 
 type MessageType = {
@@ -15,8 +15,7 @@ type MessageType = {
   content: string | Array<{type: 'text' | 'image', text?: string, image?: string}>;
 };
 
-// Get API key from environment variables
-const AI_API_KEY = Constants.expoConfig?.extra?.aiApiKey || 'sk-25c2c27026fa4844ba253209d9018ab0';
+// Mock AI service is now used instead of external API
 
 export default function AIAssistantScreen() {
   const { user, requestMoreAIMessages } = useAuth();
@@ -78,68 +77,18 @@ export default function AIAssistantScreen() {
     try {
       setIsLoading(true);
       
-      // Prepare messages for API call
-      const apiMessages = messages.map(msg => ({
-        role: msg.role,
-        content: msg.content
-      }));
+      // Use mock AI service instead of external API
+      const response = await mockAIService.sendMessage(input.trim());
       
-      // Add system message for context
-      apiMessages.unshift({
-        role: 'system',
-        content: "You are a helpful AI assistant for DiabetesWell, a diabetes management app. Provide accurate, helpful information about diabetes management, medications, diet, exercise, and monitoring. Keep responses concise and easy to understand. If you're unsure about something, acknowledge it and suggest consulting a healthcare provider."
-      });
-      
-      // Add user's new message
-      apiMessages.push({
-        role: 'user',
-        content: input.trim()
-      });
-      
-      // Call Qwen3 API
-      try {
-        const response = await fetch('https://api.qwen.ai/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${AI_API_KEY}`
-          },
-          body: JSON.stringify({
-            model: 'qwen3-30b-a3b',
-            messages: apiMessages,
-            temperature: 0.7,
-            max_tokens: 800
-          })
-        });
-        
-        if (!response.ok) {
-          throw new Error(`API error: ${response.status}`);
-        }
-        
-        const data = await response.json();
-        const aiResponse = data.choices[0].message.content;
-        
-        // Add AI response to messages
-        setMessages(prev => [
-          ...prev,
-          {
-            id: (Date.now() + 1).toString(),
-            role: 'assistant',
-            content: aiResponse
-          }
-        ]);
-      } catch (error) {
-        console.error('Error calling AI API:', error);
-        
-        // Fallback to mock responses if API fails
-        const aiResponse: MessageType = {
+      // Add AI response to messages
+      setMessages(prev => [
+        ...prev,
+        {
           id: (Date.now() + 1).toString(),
           role: 'assistant',
-          content: getAIResponse(input.trim())
-        };
-        
-        setMessages(prev => [...prev, aiResponse]);
-      }
+          content: response.message
+        }
+      ]);
       
     } catch (error) {
       console.error('Error getting AI response:', error);
@@ -198,29 +147,6 @@ export default function AIAssistantScreen() {
     }
   };
 
-  const getAIResponse = (query: string) => {
-    // Mock AI responses based on common diabetes questions
-    const lowerQuery = query.toLowerCase();
-    
-    if (lowerQuery.includes('sglt2') || lowerQuery.includes('inhibitor')) {
-      return "SGLT2 inhibitors are a class of medications that help lower blood sugar by causing the kidneys to remove sugar from the body through urine. They include medications like Jardiance (empagliflozin), Invokana (canagliflozin), and Farxiga (dapagliflozin). They've shown benefits for heart and kidney health beyond just glucose control. Always consult your doctor before starting any medication.";
-    } 
-    else if (lowerQuery.includes('glp-1') || lowerQuery.includes('glp1') || lowerQuery.includes('ozempic') || lowerQuery.includes('wegovy')) {
-      return "GLP-1 receptor agonists like Ozempic (semaglutide), Trulicity (dulaglutide), and Victoza (liraglutide) mimic the hormone GLP-1 to increase insulin production, slow digestion, and reduce appetite. They're effective for blood sugar control and often lead to weight loss. Some newer options like semaglutide have shown significant cardiovascular benefits. These medications are typically injected weekly or daily depending on the specific drug.";
-    }
-    else if (lowerQuery.includes('diet') || lowerQuery.includes('food') || lowerQuery.includes('eat')) {
-      return "A diabetes-friendly diet typically includes: 1) Non-starchy vegetables like leafy greens, broccoli, and peppers, 2) Lean proteins such as chicken, fish, tofu, and legumes, 3) Healthy fats from avocados, nuts, and olive oil, 4) Limited refined carbs and added sugars, 5) Whole grains like quinoa and brown rice in moderate portions. The plate method (½ non-starchy vegetables, ¼ protein, ¼ whole grains) is a simple way to plan meals. Consider working with a registered dietitian for personalized guidance.";
-    }
-    else if (lowerQuery.includes('exercise') || lowerQuery.includes('workout') || lowerQuery.includes('activity')) {
-      return "Regular physical activity is crucial for diabetes management. Aim for 150 minutes of moderate exercise weekly, spread across at least 3 days. Include both aerobic activities (walking, swimming, cycling) and strength training. Even short 10-minute walks after meals can significantly reduce blood sugar spikes. Always carry fast-acting carbs during exercise in case of low blood sugar, and check your glucose before, during, and after longer workouts.";
-    }
-    else if (lowerQuery.includes('wearable') || lowerQuery.includes('cgm') || lowerQuery.includes('monitor')) {
-      return "Continuous Glucose Monitors (CGMs) like Dexcom G6, FreeStyle Libre, and Guardian Connect provide real-time glucose readings without frequent finger pricks. They use a small sensor inserted under the skin that measures glucose levels in interstitial fluid. Many can send data to your smartphone and alert you to high or low levels. Some advanced insulin pumps can integrate with CGMs for automated insulin delivery. These devices can help you understand how food, activity, and medications affect your glucose levels.";
-    }
-    else {
-      return "Thank you for your question. As your diabetes management assistant, I'm here to help with information about medications, diet, exercise, glucose monitoring, and general diabetes care. Could you provide more details about what specific aspect of diabetes management you'd like to learn about?";
-    }
-  };
 
   const scrollToBottom = useCallback(() => {
     if (flatListRef.current && messages.length > 0) {

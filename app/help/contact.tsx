@@ -99,7 +99,6 @@ export default function ContactSupportScreen() {
             placeholder="Enter your full name"
             placeholderTextColor={Colors.gray[400]}
             accessibilityLabel="Your name input field"
-            fontSize={18} // Larger font for seniors
           />
         </View>
 
@@ -114,7 +113,6 @@ export default function ContactSupportScreen() {
             autoCapitalize="none"
             placeholderTextColor={Colors.gray[400]}
             accessibilityLabel="Your email input field"
-            fontSize={18} // Larger font for seniors
           />
         </View>
 
@@ -130,7 +128,6 @@ export default function ContactSupportScreen() {
             textAlignVertical="top"
             placeholderTextColor={Colors.gray[400]}
             accessibilityLabel="Your message input field"
-            fontSize={18} // Larger font for seniors
           />
         </View>
 
@@ -255,6 +252,8 @@ const styles = StyleSheet.create({
     borderWidth: 2, // Thicker border for better visibility
     borderColor: Colors.gray[300],
     height: 60, // Taller input for easier tapping
+    fontSize: 18, // Larger font for seniors
+    color: Colors.senior.text,
   },
   messageInput: {
     backgroundColor: 'white',
@@ -264,6 +263,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.gray[300],
     height: 160, // Taller input for easier tapping
     textAlignVertical: 'top',
+    fontSize: 18, // Larger font for seniors
+    color: Colors.senior.text,
   },
   submitButton: {
     backgroundColor: Colors.primary,
